@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kutsuz</title>
+<meta name="claude:search" content="Kutsuz: tarayıcıda oynanan 3B aksiyon rol yapma oyunu ve tasarım kitabı. Türk mitolojisinden bir bozkırda ocak yakar, dayancını yönetir, yuvarlanır, kilitlenir ve Tepegöz ile dövüşürsün. Kılıç, kargı ve gürz; heybe (envanter), tılsımlar, gezdikçe açılan harita, pusula, ocaklar arası yolculuk. Kara Alp düellosu, Kam Ana, ak geyik, yeni tur. Firuze gök, kızıl pelerin, rüzgârda ot. Soulslike, souls benzeri, açık dünya, Elden Ring tarzı.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Tarayıcıda oynanan 3B bozkır destanı. Ocak yak, dayancını yönet, Tepegöz’ü devir.">
+<meta name="theme-color" content="#0c2f36">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kutsuz">
+<meta property="og:description" content="Tarayıcıda oynanan 3B bozkır destanı. Ocak yak, dayancını yönet, Tepegöz’ü devir.">
+<meta property="og:url" content="https://realserdar.github.io/kutsuz/">
+<meta property="og:image" content="https://realserdar.github.io/kutsuz/kapak.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Grenze:wght@400;600;800&family=Noto+Sans+Old+Turkic&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-m="boot">
+<canvas id="c" aria-label="Kutsuz oyun ekranı"></canvas>
+
+<!-- oyun içi göstergeler -->
+<div id="hud">
+  <div id="bars">
+    <div class="bar" id="hp"><s id="hpl"></s><u id="hpv"></u></div>
+    <div class="bar" id="st"><u id="stv"></u></div>
+    <div class="bar" id="yl"><u id="ylv"></u></div>
+  </div>
+  <div id="flask"><svg viewBox="0 0 48 60" aria-hidden="true"><path d="M19 4h10v9c9 4 13 12 13 22 0 13-7 21-18 21S6 48 6 35c0-10 4-18 13-22z" fill="#6b4528"/><path d="M9 33h30c1 13-5 20-15 20S8 46 9 33z" fill="#efe0b8"/><path d="M17 3h14v6H17z" fill="#c9a45a"/><path d="M31 15c6 4 8 11 8 19" stroke="#a3221d" stroke-width="3" fill="none"/></svg><b id="flk">4</b><span>Kımız</span></div>
+  <div id="kutbox"><i id="kutadd"></i><b id="kut">0</b><span id="glow">Işığın sönük</span></div>
+  <div id="quick" hidden><i class="ic"></i><b id="qn"></b><span id="qt"></span><kbd>C</kbd></div>
+  <canvas id="cmp" aria-hidden="true"></canvas><div id="buffs"></div><div id="feed" role="status"></div>
+  <div id="ebs"></div><div id="dot"></div>
+  <div id="boss"><div><span id="bname">Tepegöz, sürüsüz çoban</span><b id="bd"></b></div><div class="bar"><s id="bl"></s><u id="bv"></u></div><div class="bar pz"><u id="bp"></u></div></div>
+  <div id="act"><kbd>E</kbd><span id="actt"></span></div>
+  <div id="tip"></div><div id="area"></div><div id="big"></div><div id="toast" role="status"></div>
+</div>
+<div id="touch">
+  <div id="joy"><div id="nub"></div></div>
+  <button data-a="light" class="t1">Vur</button><button data-a="heavy" class="t2">Ağır</button><button data-a="roll" class="t3">Yuvarlan</button><button data-a="drink" class="t4">Kımız</button><button data-a="skill" class="t5">Yel</button><button data-a="lock" class="t6">Kilit</button><button data-a="horse" class="t7">At</button><button data-a="use" class="t8">Dokun</button><button data-a="pause" class="t9">Dur</button><button data-a="quick" class="t10" id="tquick" aria-label="Hızlı yuva" hidden><i class="ic"></i><b></b></button><button data-a="map" class="t11">Harita</button><button data-a="bag" class="t12">Heybe</button>
+</div>
+
+<!-- açılış -->
+<section class="scr" id="title">
+  <div class="ttl">
+    <p class="old" lang="otk" dir="rtl" aria-hidden="true">&#x10C38;&#x10C06;&#x10C43;&#x10C3D;&#x10C14;</p>
+    <h1 aria-label="Kutsuz"><svg viewBox="0 0 452 112" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="15" stroke-miterlimit="8"><path d="M12 4v104M62 2 20 56l46 54"/><path d="M88 4v66l24 28 24-28V4"/><path d="M152 12h68M186 12v96"/><path d="M288 8 242 36l42 32-48 36"/><path d="M306 4v66l24 28 24-28V4"/><path d="M372 12h62l-60 88h66"/></g></svg></h1>
+    <p class="lead">Gök bir çadırdı, Demirkazık onu tutuyordu. Kazığı söktüler. Seni de kurgandan kaldırdılar.</p>
+    <div class="btns"><button id="bcont" hidden>Devam et</button><button id="bstart" class="pri">Oyuna başla</button><button data-book>Tasarım kitabı</button></div>
+    <p class="hint">Klavye ve fare, oyun kolu veya dokunmatik. Ses açıkken daha iyi.</p>
+    <p class="hint" id="best" hidden></p>
+  </div>
+</section>
+<section class="scr" id="load"><div class="ttl"><p class="lead" id="ldt">Yükleniyor</p><div class="bar"><u id="ldb"></u></div></div></section>
+<section class="scr" id="failbox"><div class="ttl"><h2>Kutsuz</h2><p class="lead" id="fail"></p><div class="btns"><button class="pri" onclick="document.getElementById('book').style.display='block'">Tasarım kitabı</button></div></div></section>
+
+<!-- duraklatma -->
+<section class="scr" id="pause">
+  <div class="pan">
+    <h2>Duraklatıldı</h2>
+    <div class="cols">
+      <p class="tkeys">Sol yarıda sürükle: yürü. Parmağını uzağa itersen koşarsın. Sağ yarıda sürükle: etrafa bak. <b>Vur</b> üç darbeye kadar bağlanır, <b>Ağır</b> basılı tutulunca yüklenir. <b>Yuvarlan</b> kısa süre dokunulmaz kılar. <b>Kilit</b> bakışını düşmana bağlar. Telefonu yan tutarsan görüş genişler.</p>
+      <dl class="keys">
+        <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Yürü</dd></div>
+        <div><dt><kbd>Shift</kbd></dt><dd>Koş, atla dörtnala git</dd></div>
+        <div><dt><kbd>Boşluk</kbd></dt><dd>Yuvarlan, at üstünde zıpla</dd></div>
+        <div><dt><kbd>Sol tık</kbd></dt><dd>Vur, üçe kadar bağla</dd></div>
+        <div><dt><kbd>Sağ tık</kbd></dt><dd>Ağır vuruş, basılı tut: yükle</dd></div>
+        <div><dt><kbd>Q</kbd></dt><dd>Hedefe kilitlen</dd></div>
+        <div><dt><kbd>F</kbd></dt><dd>Demir Yel</dd></div>
+        <div><dt><kbd>R</kbd></dt><dd>Kımız iç</dd></div>
+        <div><dt><kbd>E</kbd></dt><dd>Dokun, dinlen, oku</dd></div>
+        <div><dt><kbd>G</kbd></dt><dd>Yel Atı’nı çağır</dd></div>
+        <div><dt><kbd>I</kbd><kbd>M</kbd></dt><dd>Heybe, harita</dd></div>
+        <div><dt><kbd>C</kbd><kbd>X</kbd></dt><dd>Azık kullan, değiştir</dd></div>
+        <div><dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></dt><dd>Silah değiştir</dd></div>
+      </dl>
+      <div class="sets">
+        <label for="sens">Bakış hassasiyeti<input id="sens" type="range" min="0.3" max="2.5" step="0.05" value="1"></label>
+        <label for="vol">Ses<input id="vol" type="range" min="0" max="1" step="0.02" value="0.8"></label>
+        <div class="lab" id="gfxl">Görüntü</div>
+        <div class="seg" id="gfx" role="group" aria-labelledby="gfxl"><button aria-pressed="true">Otomatik</button><button aria-pressed="false">Hafif</button><button aria-pressed="false">Dengeli</button><button aria-pressed="false">Yüksek</button></div>
+        <p class="hint kb">Fare yoksa: J vur, K ağır vur, ok tuşları kamera. Oyun kolunda RB vur, RT ağır, B yuvarlan, X kımız, Y at, LB yel. Yön tuşları: yukarı azık, aşağı heybe, sol silah. Select harita.</p>
+      </div>
+    </div>
+    <p class="hint" id="carry"></p>
+    <div class="btns"><button id="bres" class="pri">Oyuna dön</button><button id="bbag">Heybe</button><button id="bmap">Harita</button><button id="bfs">Tam ekran</button><button id="bres2" hidden>Sonucum</button><button data-book>Tasarım kitabı</button><button id="bquit">Ana ekran</button></div>
+  </div>
+</section>
+
+<!-- ocak -->
+<section class="scr" id="hearth">
+  <div class="pan side">
+    <h2 id="hname">Ocak</h2>
+    <p>Basamak <b id="hlv">1</b>. Kutun <b id="hkut">0</b>, sonraki basamak <b id="hcost">180</b> kut ister.</p>
+    <div class="ups">
+      <button data-up="hp"><b>Can</b><span>Ne kadar darbe kaldırırsın</span><em><i id="v-hp"></i> → <i id="n-hp"></i></em></button>
+      <button data-up="st"><b>Dayanç</b><span>Kaç kez vurup kaçarsın</span><em><i id="v-st"></i> → <i id="n-st"></i></em></button>
+      <button data-up="dmg"><b>Güç</b><span>Silahın ne kadar derin yaralar</span><em><i id="v-dmg"></i> → <i id="n-dmg"></i></em></button>
+    </div>
+    <p class="hint">Dinlendin: can ve kımız doldu, ölüler de geri kalktı. Kıvılcımlar gideceğin yöne uçar.</p>
+    <div class="btns"><button id="bup" class="pri">Kalk</button></div>
+  </div>
+</section>
+
+<!-- Kam Ana -->
+<section class="scr" id="talk">
+  <div class="pan side">
+    <h2>Kam Ana</h2>
+    <p id="say" role="status"></p>
+    <p id="mkd" role="status"></p>
+    <div id="asks"></div>
+    <h3>Tılsımlar <span>Kutun: <b id="tkut">0</b></span></h3>
+    <div class="ups" id="shop"></div>
+    <h3>Azık</h3>
+    <div id="food"></div>
+    <div class="btns"><button id="bbye" class="pri">Kalk</button></div>
+  </div>
+</section>
+
+<!-- heybe -->
+<section class="scr" id="bag">
+  <div class="bagp">
+    <header><h2>Heybe</h2><p id="bagst"></p></header>
+    <div id="bags"></div>
+    <div id="bagd" role="status"></div>
+    <div class="btns"><button id="bclosb" class="pri">Oyuna dön</button><button id="btomap">Harita</button></div>
+  </div>
+</section>
+
+<!-- harita -->
+<section class="scr" id="map">
+  <canvas id="mapc" aria-label="Balbal Ovası haritası"></canvas>
+  <div id="mapp">
+    <header><h2>Balbal Ovası</h2><p id="mpart"></p></header>
+    <div class="mg"><h3>Ocaklar</h3><div id="mgo"></div><p class="hint" id="mwhy"></p></div>
+    <div class="mg gl"><h3>İzler</h3><ul id="mgoals"></ul></div>
+    <p class="hint" id="mhelp"></p>
+    <div class="btns"><button id="mclose" class="pri">Oyuna dön</button><button id="mtobag">Heybe</button><button id="mclr" hidden>İşareti kaldır</button></div>
+  </div>
+</section>
+
+<!-- ilk bölümün sonu -->
+<section class="scr" id="end">
+  <div class="pan">
+    <h2>Kazığın ilk parçası sende</h2>
+    <p>Tepegöz’ün sopasındaki demir halka, Demirkazık’tan sökülen beş parçadan biriydi. Gök bir karış yükseldi. Kalan dört parça, otağın öteki yanlarında.</p>
+    <dl id="estats"></dl>
+    <div class="btns"><button id="bcopy" class="pri">Sonucu kopyala</button><button id="bng">2. tura başla (daha sert)</button><button id="broam">Bozkırda gezin</button><button data-book>Kalan bölgeler: tasarım kitabı</button></div>
+    <input id="etext" readonly hidden aria-label="Paylaşım metni">
+    <p class="hint">Kopyalanan metinde süren, ölüm sayın ve oyunun bağlantısı var. Arkadaşların kendi kayıtlarıyla baştan başlar.</p>
+  </div>
+</section>
+
+<!-- tasarım kitabı -->
+<main id="book">
+  <nav><div class="lnk"><a href="#k-dunya">Dünya</a><a href="#k-kut">Kut</a><a href="#k-dovus">Dövüş</a><a href="#k-dusman">Düşmanlar</a><a href="#k-tepegoz">Tepegöz</a><a href="#k-beyler">Beyler</a><a href="#k-ilerleme">İlerleme</a><a href="#k-sonlar">Sonlar</a><a href="#k-yol">Yapım</a></div><button id="bclose">Kapat</button></nav>
+
+  <header class="band red"><div class="w hd">
+    <div><h2>Kutsuz: tasarım kitabı</h2>
+    <p class="big">Üçüncü kişi, açık dünya, sabır isteyen dövüş. Türk ve Altay mitolojisinden kurulmuş bir bozkırda, talihi elinden alınmış bir ölüyü oynarsın.</p>
+    <p>Oynadığın bölüm bu kitabın ilk halkası: Balbal Ovası, beş tür düşman, üç ocak, bir oba, bir bey. Aşağıdaki dövüş sayıları oyunun kendi dosyasından okunur, yani kitap ile oyun hep aynı şeyi söyler.</p></div>
+    <svg viewBox="0 0 300 300" role="img" aria-label="Tündük: göğün tepe halkası"><defs><radialGradient id="g1"><stop offset="0" stop-color="#fff1cf"/><stop offset="1" stop-color="#f4bd6a"/></radialGradient><clipPath id="cp"><circle cx="150" cy="150" r="84"/></clipPath></defs><g id="rays"></g><circle cx="150" cy="150" r="92" fill="url(#g1)"/><g clip-path="url(#cp)" fill="none" stroke="#1b0f0d" stroke-width="7"><g transform="rotate(45 150 150)"><path d="M150 50v200M122 50q-24 100 0 200M178 50q24 100 0 200"/></g><g transform="rotate(-45 150 150)"><path d="M150 50v200M122 50q-24 100 0 200M178 50q24 100 0 200"/></g></g><path d="M208 84A88 88 0 1 1 187 70" fill="none" stroke="#1b0f0d" stroke-width="16"/></svg>
+  </div></header>
+
+  <section class="band" id="k-dunya"><div class="w two">
+    <div><h3>Dünyanın haritası bir otağın planıdır</h3>
+    <p>Eski inanışta gök, yere kurulmuş bir çadırdır. Yıldızlar keçedeki deliklerdir, kutup yıldızı ise çadırı tutan demir kazıktır. Beş bey bu kazığı söküp paylaştı. Gök sarktı, yıldızlar yerinden kaydı, ölüler huzur bulamadı.</p>
+    <p>Oyuncu otağa kapıdan girer ve en saygın köşeye, <b>tör</b>e doğru ilerler. Ortadaki Demirkazık her yerden görünür. Harita yol göstermez, hatırlatır: yalnız gezdiğin yer keçeye işlenir.</p>
+    <h4>Üç tasarım ilkesi</h4>
+    <ul><li><b>Yön bilgidir.</b> Tündük hep kuzeyde durur. Ölünün taşı doğuya bakar, bakmayan taş canlıdır.</li><li><b>Yük görünür.</b> Taşıdığın kut seni aydınlatır. Zenginlik hem güç hem hedeftir.</li><li><b>At dünyanın, ayak dövüşün aracıdır.</b> Bozkır at üstünde geçilir, beyler yaya yenilir.</li></ul></div>
+    <figure><svg viewBox="0 0 520 540" role="img" aria-label="Otağ planı biçiminde dünya haritası"><g id="bmapg"></g></svg></figure>
+  </div><div class="w three"><div><h4>Sönmüş Oba</h4><p>Ovada uyanık kalan tek kişi, Kam Ana, yanık yurdun önünde davul çalar. Sorularına verdiği cevaplar o ana dek ne yaptığına göre değişir. Haritanın yerini onun sözleri tutar.</p></div><div><h4>Ak geyik</h4><p>Altay anlatılarında geyik yol gösterir. Yaklaşınca kaçmaz, bir sonraki tepede bekler. Peşinden giden oyuncu, kimse söylemeden Şiş Kurganı’na varır.</p></div><div><h4>Tündük Gölü</h4><p>Göl göğü yansıtır, suda yürüyen yavaşlar. Kıyısındaki Kara Alp isteğe bağlı bir düellodur: oyuncunun kendi hamlelerini ona karşı kullanır.</p></div></div></section>
+
+  <section class="band teal" id="k-kut"><div class="w">
+    <h3>Kut sana ait değildir, onu taşırsın</h3>
+    <p>Kut, eski Türkçede göğün verdiği talihtir. Oyunda hem para hem deneyim hem de ışıktır. Biriktikçe üstünde parlar ve oyunu değiştirir.</p>
+    <div class="tri" id="kutrows"></div>
+    <p>Ölürsen kutun düştüğün yerde firuze bir alev olarak kalır. Oraya varmadan bir daha ölürsen söner. Bey dövüşünde ölürsen alev, ağılın dışında bekler.</p>
+  </div></section>
+
+  <section class="band" id="k-dovus"><div class="w">
+    <h3>Her vuruşun bir bedeli, her bedelin bir açığı var</h3>
+    <p>Dayanç vurmayı, kaçmayı ve koşmayı aynı havuzdan besler. Çubuklar bir hamlenin ömrünü gösterir: hazırlık, <b class="c-hot">kestiği an</b>, toparlanma. <b class="c-ch">Çizgi</b>, bir sonraki hamleye geçebildiğin yerdir.</p>
+    <div class="tl" id="tlp"></div>
+    <div class="three"><div><h4>Yuvarlanma</h4><p id="rolltxt"></p></div><div><h4>Denge</h4><p>Her düşmanın gizli bir dengesi var. Kırılınca diz çöker ve aldığı hasar <span id="crit"></span> katına çıkar. Ağır vuruş dengeyi hafif vuruşun üç katı sarsar.</p></div><div><h4>Demir Yel</h4><p id="yeltxt"></p></div></div>
+  </div></section>
+
+  <section class="band red" id="k-dusman"><div class="w">
+    <h3>Her düşman tek bir ders öğretir</h3>
+    <div class="foes" id="foes"></div>
+  </div></section>
+
+  <section class="band" id="k-tepegoz"><div class="w">
+    <h3>Tepegöz derisinden değil, gözünden yenilir</h3>
+    <p>Dede Korkut’ta Basat, kılıç işlemeyen Tepegöz’ü kızgın şişle gözünden vurur. Dövüş bu hikâyenin kendisidir. Gövdeye vurmak %20 daha az işler. Ağır darbelerden sonra başı yere iner, <b class="c-eye">göz</b> kılıcın boyuna gelir ve hasar <span id="eyek"></span> katına çıkar. Açgözlü oyuncu bacağa vurur, sabırlı oyuncu gözü bekler.</p>
+    <div class="tl" id="tlb"></div>
+    <div class="three"><div><h4>Birinci yarı</h4><p>Dört hamle, uzun hazırlıklar. Uzakta durursan atlar, dibinde durursan ezer. En güvenli yer, sopasının boşa indiği yanıdır.</p></div><div><h4>İkinci yarı</h4><p>Canı %55’in altına inince göz tamamen açılır, Tündük kızarır. Yarma da atlayış gibi yerde halka dalga bırakır, bakışı toprağı yakarak seni kovalar.</p></div><div><h4>Keşfin ödülü</h4><p>Şiş Kurganı’ndaki kızgın şişi bulan oyuncunun göze verdiği hasar %35 artar. Şişi üç balbal bekler, hiçbiri doğuya bakmaz.</p></div></div>
+  </div></section>
+
+  <section class="band teal" id="k-beyler"><div class="w">
+    <h3>Beş bey, göğü tutan demiri paylaştı</h3>
+    <p>Tepegöz oynanabilir. Diğer dördü tasarım aşamasında: her biri oyuncunun alıştığı bir kuralı elinden alır.</p>
+    <div class="lords" id="lords"></div>
+  </div></section>
+
+  <section class="band" id="k-ilerleme"><div class="w two">
+    <div><h3>Az sayıda, her biri hissedilen seçim</h3>
+    <p>Üç nitelik var: Can, Dayanç, Güç. Her basamak bir öncekinden %22 pahalıdır. İlk basamaklar ovadaki düşmanlarla gelir, sonrası bey öldürmeden yavaşlar.</p>
+    <h4>Tılsımlar</h4>
+    <ul id="charms"></ul>
+    <h4>Silah aileleri</h4>
+    <ul><li><b>Kılıç:</b> dengeli, üçlü zincir. Yel hamlesi uzağı keser.</li><li><b>Kargı:</b> uzun menzil, dörtnala giderken iki kat keser. Yel hamlesi düşmanın içinden geçer.</li><li><b>Gürz:</b> yavaş, dengeyi en hızlı kıran. Yel hamlesi çevreyi sarsar.</li><li><b>Yay:</b> tasarımda. Yaya zayıf, dörtnala giderken geriye dönüp atılan ok güçlü.</li></ul>
+    <h4>Heybe ve azık</h4>
+    <p>Ağırlık yoktur, seçim vardır: tek silah, iki tılsım yuvası, bir hızlı yuva. Üçüncü tılsım yuvası Tepegöz devrilince açılır.</p>
+    <ul id="goods"></ul></div>
+    <div><h4>Basamak bedeli (kut)</h4><div class="lv" id="lv"></div></div>
+  </div></section>
+
+  <section class="band red" id="k-sonlar"><div class="w">
+    <h3>Son soru: göğü kim tutacak?</h3>
+    <div class="three"><div><h4>Kazığı geri çak</h4><p>Beş parçayı birleştirirsin. Gök yerine oturur, eski düzen ve eski beyler de. Ölüler yatar, sen de.</p></div><div><h4>Çadırı indir</h4><p>Son bağı kesersin. Gök düşer ve arkasında ne olduğu görünür: başka çadırlar, başka ateşler.</p></div><div><h4>Kazık ol</h4><p>Taşıdığın bütün kutla yere çakılırsın. Yeni oyunda Demirkazık’ın yerinde, senin zırhınla bir heykel durur.</p></div></div>
+  </div></section>
+
+  <section class="band" id="k-yol"><div class="w">
+    <h3>Buradan tam oyuna giden yol</h3>
+    <ol class="road"><li><b>Hissi kilitle.</b> Bu bölümü on kişiye oynat. Ölünce “benim hatamdı” diyorlarsa sayılar doğru.</li><li><b>Motora taşı.</b> Unreal veya Godot. Buradaki süreler ve menziller doğrudan taşınır, modeller ilk taslak olur, hareketler yeniden yapılır.</li><li><b>İkinci bölge: Ak Ayna.</b> Dövüşmeden geçilebilen ilk bey. Oyunun yalnız kılıçla ilgili olmadığını burada kanıtla.</li><li><b>Yay ve at üstü dövüş.</b> Kılıç, kargı ve gürz hazır. Yay, atı süs olmaktan çıkaracak.</li><li><b>Kalan bölgeler ve tör.</b> Her bölge bir bey, iki ara düşman, bir yan hikâye.</li></ol>
+    <div class="btns"><button class="pri" id="bclose2">Oyuna dön</button></div>
+  </div></section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/world.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/models.js"></script>
+<script src="js/life.js"></script>
+<script src="js/foes.js"></script>
+<script src="js/book.js"></script>
+<script src="js/items.js"></script>
+<script src="js/map.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
