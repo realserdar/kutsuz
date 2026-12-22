@@ -182,7 +182,7 @@ const KAM = {
   ]
 };
 /* Sonucu kopyalayınca eklenen adres */
-const LINK = location.hostname.endsWith('.github.io') ? location.origin + location.pathname : 'https://claude.ai/artifact/6ZVbR8AY4wfv1v5gwrdcoz';
+const LINK = 'https://realserdar.github.io/kutsuz/';
 
 const STONES = [
   { x: -3.4, z: 99, text: 'Ölünün taşı doğuya bakar. Bakmayan taş, ölmemiştir.' },
